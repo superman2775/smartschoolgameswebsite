@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <title>Fun Hub: Jokes, Trivia & Chess</title>
+  <!-- Chessboard.js CSS (CDN) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/chessboard.js/1.0.0/chessboard-1.0.0.min.css" integrity="sha512-pzaoVq2gM6Jcg7+oPIbDxK+QZp6loykmKgJMcKvhvt9pByfxAgq7VtGZfKhvSdvfM1pIbCX6+evkBjiNnSVfLw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+      display: flex;
+      min-height: 100vh;
+    }
+    nav {
+      width: 260px;
+      background: #020617;
+      border-right: 1px solid #1f2937;
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    nav h1 {
+      font-size: 1.4rem;
+      margin: 0;
+      color: #f97316;
+    }
+    nav p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: #9ca3af;
+    }
+    .menu {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .menu button {
+      width: 100%;
+      text-align: left;
+      border: none;
+      padding: 0.7rem 0.9rem;
+      border-radius: 0.5rem;
+      background: transparent;
+      color: #e5e7eb;
+      cursor: pointer;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: background 0.15s, color 0.15s, transform 0.05s;
+    }
+    .menu button span.icon {
+      width: 1.3rem;
+      text-align: center;
+    }
+    .menu button.active {
+      background: linear-gradient(90deg, #f97316, #ec4899);
+      color: #0b1120;
+      transform: translateX(2px);
+    }
+    .menu button:hover:not(.active) {
+      background: #111827;
+    }
+    main {
+      flex: 1;
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .section {
+      display: none;
+      max-width: 960px;
+    }
+    .section.active {
+      display: block;
+    }
+    .card {
+      background: radial-gradient(circle at top left, #111827, #020617);
+      border-radius: 1rem;
+      padding: 1.25rem 1.5rem;
+      border: 1px solid #1f2937;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.55);
+    }
+    h2 {
+      margin: 0 0 0.25rem;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    h2 span.label {
+      font-size: 0.8rem;
+      padding: 0.1rem 0.4rem;
+      border-radius: 999px;
+      border: 1px solid #4b5563;
+      color: #9ca3af;
+    }
+    .subtitle {
+      margin: 0 0 1rem;
+      font-size: 0.9rem;
+      color: #9ca3af;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.55rem 0.9rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      background: #f97316;
+      color: #0b1120;
+      font-weight: 500;
+      box-shadow: 0 8px 20px rgba(249,115,22,0.35);
+      transition: transform 0.05s, box-shadow 0.1s, background 0.1s;
+    }
+    .btn.secondary {
+      background: #111827;
+      color: #e5e7eb;
+      box-shadow: none;
+      border: 1px solid #374151;
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px rgba(249,115,22,0.4);
+    }
+    .btn.secondary:hover {
+      box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+    }
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.4);
+    }
+    .row {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+    .col {
+      flex: 1 1 260px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: #0b1120;
+      border: 1px solid #1f2937;
+      color: #9ca3af;
+    }
+    .pill strong { color: #e5e7eb; }
+    .code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.8rem;
+      padding: 0.3rem 0.5rem;
+      border-radius: 0.4rem;
+      background: #020617;
+      border: 1px solid #1f2937;
+      color: #9ca3af;
+    }
+    .output {
+      margin-top: 1rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 0.75rem;
+      background: #020617;
+      border: 1px solid #1f2937;
+      min-height: 3rem;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    .output.mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      white-space: pre-wrap;
+    }
+    .status {
+      margin-top: 0.4rem;
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+    .status span {
+      padding: 0.05rem 0.35rem;
+      border-radius: 999px;
+      border: 1px solid #374151;
+    }
+    .status.ok span { color: #22c55e; border-color: #22c55e33; }
+    .status.err span { color: #f97373; border-color: #f9737333; }
+
+    /* Trivia */
+    .trivia-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 0.8rem;
+      align-items: center;
+    }
+    select, input[type="number"] {
+      background: #020617;
+      color: #e5e7eb;
+      border-radius: 999px;
+      border: 1px solid #374151;
+      padding: 0.3rem 0.7rem;
+      font-size: 0.85rem;
+    }
+    .trivia-question {
+      margin-bottom: 0.6rem;
+      font-size: 1rem;
+    }
+    .trivia-answers {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .answer-btn {
+      text-align: left;
+      padding: 0.45rem 0.7rem;
+      border-radius: 0.6rem;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background 0.1s, border-color 0.1s;
+    }
+    .answer-btn.correct {
+      border-color: #22c55e;
+      background: #052e16;
+    }
+    .answer-btn.wrong {
+      border-color: #ef4444;
+      background: #450a0a;
+    }
+    .trivia-meta {
+      margin-top: 0.5rem;
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    /* Chess */
+    #board { width: 400px; max-width: 100%; margin-bottom: 1rem; }
+    .chess-info {
+      font-size: 0.9rem;
+      color: #9ca3af;
+      margin-bottom: 0.5rem;
+    }
+    .chess-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+    .chess-status {
+      font-size: 0.9rem;
+      margin-top: 0.4rem;
+    }
+
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      nav { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; }
+      main { padding: 1rem; }
+      nav h1 { font-size: 1.1rem; }
+      nav p { display: none; }
+      .menu { flex-direction: row; overflow-x: auto; }
+      .menu button { font-size: 0.85rem; white-space: nowrap; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div>
+      <h1>Fun Hub</h1>
+      <p>Drie mini‑apps op één plek: dad jokes, trivia en een simpele schaakbot.</p>
+    </div>
+    <div class="menu">
+      <button data-section="jokes" class="active">
+        <span class="icon">🧀</span>
+        Dadjoke generator
+      </button>
+      <button data-section="trivia">
+        <span class="icon">❓</span>
+        Trivia
+      </button>
+      <button data-section="chess">
+        <span class="icon">♟️</span>
+        Chess vs bot
+      </button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Dadjokes -->
+    <section id="jokes" class="section active">
+      <div class="card">
+        <h2>Dad Jokes <span class="label">API</span></h2>
+        <p class="subtitle">Genereer random dad jokes via de icanhazdadjoke API.</p>
+
+        <div class="row">
+          <div class="col">
+            <button id="joke-btn" class="btn">
+              <span>🎲</span> Nieuwe dadjoke
+            </button>
+            <div class="status" id="joke-status">
+              <span>Ready</span>
+            </div>
+            <div class="output" id="joke-output">
+              Klik op “Nieuwe dadjoke” om te starten.
+            </div>
+          </div>
+          <div class="col">
+            <div class="pill">
+              <span>Endpoint</span>
+              <strong>GET</strong> <span class="code">https://icanhazdadjoke.com/</span>
+            </div>
+            <p style="margin-top:0.7rem;font-size:0.85rem;color:#9ca3af;">
+              Headers: <span class="code">Accept: application/json</span> en een eigen <span class="code">User-Agent</span>.
+            </p>
+            <p style="margin-top:0.2rem;font-size:0.8rem;color:#6b7280;">
+              Tip: hergebruik deze call later in je eigen project (bijv. met fetch/axios in een SPA).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trivia -->
+    <section id="trivia" class="section">
+      <div class="card">
+        <h2>Trivia <span class="label">OpenTDB</span></h2>
+        <p class="subtitle">Test je kennis met vragen uit de Open Trivia Database.</p>
+
+        <div class="trivia-controls">
+          <label style="font-size:0.85rem;">Aantal
+            <input id="trivia-amount" type="number" min="1" max="10" value="1" />
+          </label>
+          <label style="font-size:0.85rem;">Moeilijkheid
+            <select id="trivia-difficulty">
+              <option value="">Alle</option>
+              <option value="easy">Makkelijk</option>
+              <option value="medium">Gemiddeld</option>
+              <option value="hard">Moeilijk</option>
+            </select>
+          </label>
+          <button id="trivia-btn" class="btn secondary">
+            <span>🔍</span> Haal vraag op
+          </button>
+        </div>
+
+        <div class="pill">
+          <span>Endpoint</span>
+          <strong>GET</strong> <span class="code">https://opentdb.com/api.php</span>
+        </div>
+
+        <div class="output" id="trivia-output">
+          Klik op “Haal vraag op” voor een nieuwe trivia‑vraag.
+        </div>
+      </div>
+    </section>
+
+    <!-- Chess -->
+    <section id="chess" class="section">
+      <div class="card">
+        <h2>Chess vs bot <span class="label">Simple AI</span></h2>
+        <p class="subtitle">Speel een snel potje schaak tegen een domme random‑move bot.</p>
+
+        <div class="row">
+          <div class="col">
+            <div class="chess-info">
+              Jij speelt altijd wit. Na iedere zet van jou zoekt de bot een willekeurige legale zet.
+            </div>
+            <div id="board"></div>
+            <div class="chess-controls">
+              <button id="chess-reset" class="btn secondary">♻️ Nieuwe partij</button>
+              <button id="chess-random-move" class="btn secondary">🤖 Bot‑zet forceren</button>
+            </div>
+            <div class="chess-status" id="chess-status">
+              Partie gestart. Wit is aan zet.
+            </div>
+          </div>
+          <div class="col">
+            <p style="font-size:0.85rem;color:#9ca3af;">
+              Onder de motorkap draait <span class="code">chess.js</span> voor de regels en <span class="code">chessboard.js</span> voor het bord.
+            </p>
+            <p style="font-size:0.85rem;color:#9ca3af;">
+              De bot kiest gewoon een random legale zet. Je kunt dit later uitbreiden met een echte evaluatiefunctie en minimax.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Chess libs (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.13.4/chess.min.js" integrity="sha512-A2Xy4txZDo1mK0yHyG8HZ9FRNYO0fZP5E4F9st51YXMCOyvLgECcsnv+e0GVUXkrTlWOrjM+6cfpbbDWw1/k0w==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chessboard.js/1.0.0/chessboard-1.0.0.min.js" integrity="sha512-3oHcqP3ZkTrBaF2LQgkUTg7j0Z15YUKkJU4g25w1F4RxZxTc3f2OcpnhC/4P0C3yXPWQJwR8gFngokE1z3r9wQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <script>
+    // ====== Menu switching ======
+    const menuButtons = document.querySelectorAll('.menu button');
+    const sections = document.querySelectorAll('.section');
+
+    menuButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-section');
+        menuButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        sections.forEach(sec => {
+          sec.classList.toggle('active', sec.id === target);
+        });
+      });
+    });
+
+    // ====== Dadjokes ======
+    const jokeBtn = document.getElementById('joke-btn');
+    const jokeOutput = document.getElementById('joke-output');
+    const jokeStatus = document.getElementById('joke-status');
+
+    async function loadJoke() {
+      jokeBtn.disabled = true;
+      jokeStatus.className = 'status';
+      jokeStatus.innerHTML = '<span>Loading…</span>';
+      try {
+        const res = await fetch('https://icanhazdadjoke.com/', {
+          headers: {
+            'Accept': 'application/json',
+            // Gebruik hier je eigen naam/url/mail
+            'User-Agent': 'FunHub Demo (https://example.com)'
+          }
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        jokeOutput.textContent = data.joke;
+        jokeStatus.className = 'status ok';
+        jokeStatus.innerHTML = '<span>OK</span>';
+      } catch (err) {
+        console.error(err);
+        jokeOutput.textContent = 'Oeps, de joke‑server antwoordt niet. Probeer later opnieuw.';
+        jokeStatus.className = 'status err';
+        jokeStatus.innerHTML = '<span>Error</span>';
+      } finally {
+        jokeBtn.disabled = false;
+      }
+    }
+    jokeBtn.addEventListener('click', loadJoke);
+
+    // ====== Trivia (OpenTDB) ======
+    const triviaBtn = document.getElementById('trivia-btn');
+    const triviaOutput = document.getElementById('trivia-output');
+    const triviaAmount = document.getElementById('trivia-amount');
+    const triviaDifficulty = document.getElementById('trivia-difficulty');
+
+    function decodeHTMLEntities(str) {
+      const textarea = document.createElement('textarea');
+      textarea.innerHTML = str;
+      return textarea.value;
+    }
+
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    async function loadTrivia() {
+      triviaBtn.disabled = true;
+      triviaOutput.textContent = 'Loading trivia…';
+      const amount = Math.min(Math.max(parseInt(triviaAmount.value, 10) || 1, 1), 10);
+      const diff = triviaDifficulty.value;
+
+      const params = new URLSearchParams({ amount: amount.toString() });
+      if (diff) params.append('difficulty', diff);
+
+      try {
+        const res = await fetch('https://opentdb.com/api.php?' + params.toString());
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data.response_code !== 0 || !data.results.length) {
+          triviaOutput.textContent = 'Geen vragen beschikbaar. Probeer het nog eens.';
+          return;
+        }
+        const q = data.results[0];
+        const question = decodeHTMLEntities(q.question);
+        const correct = decodeHTMLEntities(q.correct_answer);
+        const incorrect = q.incorrect_answers.map(decodeHTMLEntities);
+        const answers = shuffleArray([correct, ...incorrect]);
+
+        const container = document.createElement('div');
+        const qEl = document.createElement('div');
+        qEl.className = 'trivia-question';
+        qEl.textContent = question;
+        container.appendChild(qEl);
+
+        const answersDiv = document.createElement('div');
+        answersDiv.className = 'trivia-answers';
+
+        answers.forEach(ans => {
+          const btn = document.createElement('button');
+          btn.className = 'answer-btn';
+          btn.textContent = ans;
+          btn.addEventListener('click', () => {
+            const all = answersDiv.querySelectorAll('.answer-btn');
+            all.forEach(b => b.disabled = true);
+            if (ans === correct) {
+              btn.classList.add('correct');
+            } else {
+              btn.classList.add('wrong');
+              all.forEach(b => {
+                if (b.textContent === correct) {
+                  b.classList.add('correct');
+                }
+              });
+            }
+          });
+          answersDiv.appendChild(btn);
+        });
+        container.appendChild(answersDiv);
+
+        const meta = document.createElement('div');
+        meta.className = 'trivia-meta';
+        meta.textContent = `Categorie: ${decodeHTMLEntities(q.category)} • Moeilijkheid: ${q.difficulty}`;
+        container.appendChild(meta);
+
+        triviaOutput.innerHTML = '';
+        triviaOutput.appendChild(container);
+      } catch (err) {
+        console.error(err);
+        triviaOutput.textContent = 'Kon geen trivia‑vragen ophalen. Probeer later opnieuw.';
+      } finally {
+        triviaBtn.disabled = false;
+      }
+    }
+    triviaBtn.addEventListener('click', loadTrivia);
+
+    // ====== Chess vs bot ======
+    let game = new Chess();
+    let board = null;
+    const chessStatusEl = document.getElementById('chess-status');
+    const chessResetBtn = document.getElementById('chess-reset');
+    const chessRandomBtn = document.getElementById('chess-random-move');
+
+    function updateChessStatus() {
+      let status = '';
+      const moveColor = game.turn() === 'w' ? 'Wit' : 'Zwart';
+
+      if (game.in_checkmate()) {
+        status = 'Partij afgelopen. ' + (moveColor === 'Wit' ? 'Zwart' : 'Wit') + ' wint (schaakmat).';
+      } else if (game.in_draw()) {
+        status = 'Remise.';
+      } else {
+        status = moveColor + ' is aan zet.';
+        if (game.in_check()) {
+          status += ' Schaak!';
+        }
+      }
+      chessStatusEl.textContent = status;
+    }
+
+    function makeRandomMove() {
+      if (game.game_over()) return;
+      const moves = game.moves();
+      if (moves.length === 0) return;
+      const move = moves[Math.floor(Math.random() * moves.length)];
+      game.move(move);
+      board.position(game.fen());
+      updateChessStatus();
+    }
+
+    function onDragStart(source, piece) {
+      if (game.game_over()) return false;
+      // Alleen wit mag door de gebruiker gespeeld worden
+      if (piece.search(/^b/) !== -1) return false;
+      if (game.turn() !== 'w') return false;
+    }
+
+    function onDrop(source, target) {
+      const move = game.move({
+        from: source,
+        to: target,
+        promotion: 'q'
+      });
+
+      if (move === null) return 'snapback';
+
+      board.position(game.fen());
+      updateChessStatus();
+
+      // kleine delay zodat de UI kan updaten
+      window.setTimeout(makeRandomMove, 250);
+    }
+
+    function onSnapEnd() {
+      board.position(game.fen());
+    }
+
+    function initChessBoard() {
+      const config = {
+        draggable: true,
+        position: 'start',
+        onDragStart,
+        onDrop,
+        onSnapEnd
+      };
+      board = Chessboard('board', config);
+      updateChessStatus();
+    }
+
+    chessResetBtn.addEventListener('click', () => {
+      game.reset();
+      board.start();
+      updateChessStatus();
+    });
+
+    chessRandomBtn.addEventListener('click', () => {
+      makeRandomMove();
+    });
+
+    window.addEventListener('load', initChessBoard);
+  </script>
+</body>
+</html>
